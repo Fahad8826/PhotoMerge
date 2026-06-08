@@ -17,9 +17,27 @@ class ImageDetailViewModel extends ChangeNotifier {
   Map<String, dynamic>? userData;
   Color _selectedBackgroundColor = Colors.grey.shade800;
   Color _selectedTextColor = Colors.white;
+  double _nameFontSize = 15.0;
+  int _nameWeightIndex = 5; // e.g. Black
+  double _desigFontSize = 12.0;
+  int _desigWeightIndex = 3; // e.g. Bold
+  double _phoneFontSize = 12.0;
+  int _phoneWeightIndex = 2; // e.g. SemiBold
+  double _webFontSize = 12.0;
+  int _webWeightIndex = 2; // e.g. SemiBold
   bool _isLoading = true;
   bool isLoadingforbutton = false;
   String? _error;
+
+  // Font weight options for the picker
+  static const List<Map<String, dynamic>> fontWeightOptions = [
+    {'label': 'Normal', 'weight': FontWeight.w400},
+    {'label': 'Medium', 'weight': FontWeight.w500},
+    {'label': 'Semi', 'weight': FontWeight.w600},
+    {'label': 'Bold', 'weight': FontWeight.w700},
+    {'label': 'Extra', 'weight': FontWeight.w800},
+    {'label': 'Black', 'weight': FontWeight.w900},
+  ];
 
   // Predefined color list for background
   static const List<Color> backgroundColorOptions = [
@@ -63,6 +81,21 @@ class ImageDetailViewModel extends ChangeNotifier {
 
   Color get selectedBackgroundColor => _selectedBackgroundColor;
   Color get selectedTextColor => _selectedTextColor;
+  double get nameFontSize => _nameFontSize;
+  FontWeight get nameFontWeight =>
+      fontWeightOptions[_nameWeightIndex]['weight'] as FontWeight;
+
+  double get desigFontSize => _desigFontSize;
+  FontWeight get desigFontWeight =>
+      fontWeightOptions[_desigWeightIndex]['weight'] as FontWeight;
+
+  double get phoneFontSize => _phoneFontSize;
+  FontWeight get phoneFontWeight =>
+      fontWeightOptions[_phoneWeightIndex]['weight'] as FontWeight;
+
+  double get webFontSize => _webFontSize;
+  FontWeight get webFontWeight =>
+      fontWeightOptions[_webWeightIndex]['weight'] as FontWeight;
   bool get isLoading => _isLoading;
   String? get error => _error;
 
@@ -133,6 +166,32 @@ class ImageDetailViewModel extends ChangeNotifier {
         if (data['textColor'] != null) {
           _selectedTextColor = Color(data['textColor']);
         }
+
+        // Load per-field fonts
+        _nameFontSize = (data['nameFontSize'] as num?)?.toDouble() ?? 15.0;
+        _nameWeightIndex = (data['nameWeightIndex'] as num?)
+                ?.toInt()
+                .clamp(0, fontWeightOptions.length - 1) ??
+            5;
+
+        _desigFontSize = (data['desigFontSize'] as num?)?.toDouble() ?? 12.0;
+        _desigWeightIndex = (data['desigWeightIndex'] as num?)
+                ?.toInt()
+                .clamp(0, fontWeightOptions.length - 1) ??
+            3;
+
+        _phoneFontSize = (data['phoneFontSize'] as num?)?.toDouble() ?? 12.0;
+        _phoneWeightIndex = (data['phoneWeightIndex'] as num?)
+                ?.toInt()
+                .clamp(0, fontWeightOptions.length - 1) ??
+            2;
+
+        _webFontSize = (data['webFontSize'] as num?)?.toDouble() ?? 12.0;
+        _webWeightIndex = (data['webWeightIndex'] as num?)
+                ?.toInt()
+                .clamp(0, fontWeightOptions.length - 1) ??
+            2;
+
         notifyListeners();
       }
     } catch (e) {
@@ -146,6 +205,14 @@ class ImageDetailViewModel extends ChangeNotifier {
       await _firestore.collection('user_profile').doc(userId).update({
         'backgroundColor': _selectedBackgroundColor.value,
         'textColor': _selectedTextColor.value,
+        'nameFontSize': _nameFontSize,
+        'nameWeightIndex': _nameWeightIndex,
+        'desigFontSize': _desigFontSize,
+        'desigWeightIndex': _desigWeightIndex,
+        'phoneFontSize': _phoneFontSize,
+        'phoneWeightIndex': _phoneWeightIndex,
+        'webFontSize': _webFontSize,
+        'webWeightIndex': _webWeightIndex,
       });
     } catch (e) {
       print('Error saving colors: $e');
@@ -294,6 +361,228 @@ class ImageDetailViewModel extends ChangeNotifier {
             ),
             style: ElevatedButton.styleFrom(
               backgroundColor: Color(0xFF00A19A),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void showFontSettingsDialog(BuildContext context) {
+    double tempNameFontSize = _nameFontSize;
+    int tempNameWeightIndex = _nameWeightIndex;
+
+    double tempDesigFontSize = _desigFontSize;
+    int tempDesigWeightIndex = _desigWeightIndex;
+
+    double tempPhoneFontSize = _phoneFontSize;
+    int tempPhoneWeightIndex = _phoneWeightIndex;
+
+    double tempWebFontSize = _webFontSize;
+    int tempWebWeightIndex = _webWeightIndex;
+
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 0, vertical: 16),
+        title: const Row(
+          children: [
+            Icon(Icons.text_fields, color: Color(0xFF00A19A)),
+            SizedBox(width: 8),
+            Text('Font Settings'),
+          ],
+        ),
+        content: StatefulBuilder(
+          builder: (context, setDialogState) {
+            Widget buildFontControlSection(
+              String title,
+              String previewText,
+              double fontSize,
+              int weightIndex,
+              ValueChanged<double> onSizeChanged,
+              ValueChanged<int> onWeightChanged,
+            ) {
+              return Theme(
+                data: Theme.of(context)
+                    .copyWith(dividerColor: Colors.transparent),
+                child: ExpansionTile(
+                  title: Text(title,
+                      style: const TextStyle(fontWeight: FontWeight.bold)),
+                  childrenPadding:
+                      const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+                  children: [
+                    // --- Font Size ---
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text('Size',
+                            style: TextStyle(
+                                fontWeight: FontWeight.w600, fontSize: 13)),
+                        Text(
+                          '${fontSize.round()}',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 14,
+                            color: Color(0xFF00A19A),
+                          ),
+                        ),
+                      ],
+                    ),
+                    SliderTheme(
+                      data: SliderTheme.of(context).copyWith(
+                        activeTrackColor: const Color(0xFF00A19A),
+                        thumbColor: const Color(0xFF00A19A),
+                        overlayColor: const Color(0xFF00A19A).withOpacity(0.2),
+                        inactiveTrackColor: Colors.grey[300],
+                        trackHeight: 3,
+                      ),
+                      child: Slider(
+                        value: fontSize,
+                        min: 8,
+                        max: 24,
+                        divisions: 16,
+                        onChanged: onSizeChanged,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    // --- Font Weight ---
+                    const Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text('Weight',
+                          style: TextStyle(
+                              fontWeight: FontWeight.w600, fontSize: 13)),
+                    ),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      children: List.generate(fontWeightOptions.length, (i) {
+                        final option = fontWeightOptions[i];
+                        final isSelected = weightIndex == i;
+                        return GestureDetector(
+                          onTap: () => onWeightChanged(i),
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 200),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 10, vertical: 6),
+                            decoration: BoxDecoration(
+                              color: isSelected
+                                  ? const Color(0xFF00A19A).withOpacity(0.15)
+                                  : Colors.grey[100],
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(
+                                color: isSelected
+                                    ? const Color(0xFF00A19A)
+                                    : Colors.grey[300]!,
+                                width: isSelected ? 2 : 1,
+                              ),
+                            ),
+                            child: Text(
+                              option['label'] as String,
+                              style: TextStyle(
+                                fontWeight: option['weight'] as FontWeight,
+                                fontSize: 12,
+                                color: isSelected
+                                    ? const Color(0xFF00A19A)
+                                    : Colors.black87,
+                              ),
+                            ),
+                          ),
+                        );
+                      }),
+                    ),
+                    const SizedBox(height: 12),
+                    // --- Preview ---
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: _selectedBackgroundColor,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        previewText,
+                        style: TextStyle(
+                          fontSize: fontSize,
+                          fontWeight: fontWeightOptions[weightIndex]['weight']
+                              as FontWeight,
+                          color: _selectedTextColor,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }
+
+            return SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  buildFontControlSection(
+                      'Name', 'Jane Doe', tempNameFontSize, tempNameWeightIndex,
+                      (v) {
+                    setDialogState(() => tempNameFontSize = v);
+                  }, (v) {
+                    setDialogState(() => tempNameWeightIndex = v);
+                  }),
+                  const Divider(height: 1),
+                  buildFontControlSection('Designation', 'Software Engineer',
+                      tempDesigFontSize, tempDesigWeightIndex, (v) {
+                    setDialogState(() => tempDesigFontSize = v);
+                  }, (v) {
+                    setDialogState(() => tempDesigWeightIndex = v);
+                  }),
+                  const Divider(height: 1),
+                  buildFontControlSection('Phone', '+1 234 567 8900',
+                      tempPhoneFontSize, tempPhoneWeightIndex, (v) {
+                    setDialogState(() => tempPhoneFontSize = v);
+                  }, (v) {
+                    setDialogState(() => tempPhoneWeightIndex = v);
+                  }),
+                  const Divider(height: 1),
+                  buildFontControlSection('Website', 'www.example.com',
+                      tempWebFontSize, tempWebWeightIndex, (v) {
+                    setDialogState(() => tempWebFontSize = v);
+                  }, (v) {
+                    setDialogState(() => tempWebWeightIndex = v);
+                  }),
+                ],
+              ),
+            );
+          },
+        ),
+        actions: [
+          TextButton.icon(
+            onPressed: () => Navigator.pop(context),
+            icon: const Icon(Icons.close, color: Colors.grey),
+            label: const Text('Cancel'),
+          ),
+          ElevatedButton.icon(
+            onPressed: () async {
+              _nameFontSize = tempNameFontSize;
+              _nameWeightIndex = tempNameWeightIndex;
+              _desigFontSize = tempDesigFontSize;
+              _desigWeightIndex = tempDesigWeightIndex;
+              _phoneFontSize = tempPhoneFontSize;
+              _phoneWeightIndex = tempPhoneWeightIndex;
+              _webFontSize = tempWebFontSize;
+              _webWeightIndex = tempWebWeightIndex;
+
+              await _saveColors();
+              notifyListeners();
+              Navigator.pop(context);
+            },
+            icon: const Icon(Icons.check, color: Colors.white),
+            label: const Text(
+              'Apply',
+              style:
+                  TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+            ),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF00A19A),
             ),
           ),
         ],

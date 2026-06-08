@@ -101,10 +101,23 @@ class _ImageDetailViewState extends State<ImageDetailView> {
                             child: _buildPhotoCard(context, viewModel),
                           ),
                         ),
-              floatingActionButton: FloatingActionButton(
-                backgroundColor: viewModel.selectedBackgroundColor,
-                child: const Icon(Icons.color_lens, color: Colors.white),
-                onPressed: () => viewModel.showColorPickerDialog(context),
+              floatingActionButton: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  FloatingActionButton(
+                    heroTag: 'fontFab',
+                    backgroundColor: const Color(0xFF00A19A),
+                    child: const Icon(Icons.text_fields, color: Colors.white),
+                    onPressed: () => viewModel.showFontSettingsDialog(context),
+                  ),
+                  const SizedBox(height: 12),
+                  FloatingActionButton(
+                    heroTag: 'colorFab',
+                    backgroundColor: viewModel.selectedBackgroundColor,
+                    child: const Icon(Icons.color_lens, color: Colors.white),
+                    onPressed: () => viewModel.showColorPickerDialog(context),
+                  ),
+                ],
               ),
             ),
           );
@@ -240,8 +253,8 @@ class _ImageDetailViewState extends State<ImageDetailView> {
               ? '${user['firstName'] ?? ''} ${user['lastName'] ?? ''}'.trim()
               : 'Unknown User',
           style: TextStyle(
-            fontWeight: FontWeight.w900,
-            fontSize: 15,
+            fontWeight: viewModel.nameFontWeight,
+            fontSize: viewModel.nameFontSize,
             color: viewModel.selectedTextColor,
             shadows: const [
               Shadow(
@@ -254,18 +267,18 @@ class _ImageDetailViewState extends State<ImageDetailView> {
         ),
         Text(user['designation'] ?? 'No designation',
             style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
+                fontSize: viewModel.desigFontSize,
+                fontWeight: viewModel.desigFontWeight,
                 color: viewModel.selectedTextColor)),
         Text(user['phone'] ?? 'No Number',
             style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
+                fontSize: viewModel.phoneFontSize,
+                fontWeight: viewModel.phoneFontWeight,
                 color: viewModel.selectedTextColor)),
         Text(user['companyWebsite'] ?? 'No Website',
             style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
+                fontSize: viewModel.webFontSize,
+                fontWeight: viewModel.webFontWeight,
                 color: viewModel.selectedTextColor)),
       ],
     );
