@@ -99,12 +99,15 @@ class ImageDetailViewModel extends ChangeNotifier {
   bool get isLoading => _isLoading;
   String? get error => _error;
 
-  double _imageHeight = 400.0;
-  double get imageHeight => _imageHeight;
+  double? _imageHeight;
+  double? get imageHeight => _imageHeight;
   void setImageHeight(double value) {
     _imageHeight = value;
     notifyListeners();
   }
+
+  bool _isCapturingImage = false;
+  bool get isCapturingImage => _isCapturingImage;
 
   void setLoadingforbutton(bool value) {
     isLoadingforbutton = value;
@@ -646,6 +649,11 @@ class ImageDetailViewModel extends ChangeNotifier {
         // ---------------------------------------------------------------
         // 2. Capture Widget as Image
         // ---------------------------------------------------------------
+        _isCapturingImage = true;
+        notifyListeners();
+        // Brief delay to ensure UI repaints and hides the slider before capture
+        await Future.delayed(const Duration(milliseconds: 100));
+
         final boundary = cardKey.currentContext?.findRenderObject()
             as RenderRepaintBoundary?;
 
@@ -714,6 +722,8 @@ class ImageDetailViewModel extends ChangeNotifier {
       print('Error during capture: $e');
       _showSnackBar(context, 'Error: $e');
     } finally {
+      _isCapturingImage = false;
+      notifyListeners();
       onComplete();
     }
   }
@@ -750,6 +760,10 @@ class ImageDetailViewModel extends ChangeNotifier {
         try {
           _showSnackBar(context, 'Preparing image for sharing...');
 
+          _isCapturingImage = true;
+          notifyListeners();
+          await Future.delayed(const Duration(milliseconds: 100));
+
           final boundary = cardKey.currentContext?.findRenderObject()
               as RenderRepaintBoundary?;
           if (boundary == null) {
@@ -775,6 +789,9 @@ class ImageDetailViewModel extends ChangeNotifier {
         } catch (e) {
           print('Error sharing image: $e');
           _showSnackBar(context, 'Error sharing image: $e');
+        } finally {
+          _isCapturingImage = false;
+          notifyListeners();
         }
       } else {
         await _showNotification(

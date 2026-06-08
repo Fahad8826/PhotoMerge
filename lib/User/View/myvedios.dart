@@ -48,12 +48,14 @@ class _AllVideosPageState extends State<AllVideosPage> {
   @override
   void dispose() {
     _searchController.dispose();
+    NoScreenshot.instance.screenshotOn();
     super.dispose();
   }
 
   @override
   void initState() {
     super.initState();
+    NoScreenshot.instance.screenshotOff();
     _checkSubscriptionStatus(); // ✅ CORRECT PLACE
   }
 

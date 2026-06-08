@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:google_fonts/google_fonts.dart';
-// import 'package:no_screenshot/no_screenshot.dart';
+import 'package:no_screenshot/no_screenshot.dart';
 import 'package:photomerge/User/View/provider/image_details_provider.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:provider/provider.dart';
@@ -26,12 +26,12 @@ class _ImageDetailViewState extends State<ImageDetailView> {
   @override
   void initState() {
     super.initState();
-    // NoScreenshot.instance.screenshotOff();
+    NoScreenshot.instance.screenshotOff();
   }
 
   @override
   void dispose() {
-    // NoScreenshot.instance.screenshotOn();
+    NoScreenshot.instance.screenshotOn();
     super.dispose();
   }
 
@@ -103,46 +103,7 @@ class _ImageDetailViewState extends State<ImageDetailView> {
                               top: 16.0,
                               bottom: 90.0, // Avoid overlapping FAB
                             ),
-                            child: Column(
-                              children: [
-                                Padding(
-                                  padding: const EdgeInsets.only(bottom: 8.0),
-                                  child: Row(
-                                    children: [
-                                      Text('Height',
-                                          style: GoogleFonts.poppins(
-                                              fontWeight: FontWeight.w600,
-                                              fontSize: 13,
-                                              color: const Color(0xFF64748B))),
-                                      Expanded(
-                                        child: SliderTheme(
-                                          data:
-                                              SliderTheme.of(context).copyWith(
-                                            activeTrackColor:
-                                                const Color(0xFF00A19A),
-                                            thumbColor: const Color(0xFF00A19A),
-                                            overlayColor:
-                                                const Color(0xFF00A19A)
-                                                    .withOpacity(0.2),
-                                            inactiveTrackColor:
-                                                Colors.grey[300],
-                                            trackHeight: 3,
-                                          ),
-                                          child: Slider(
-                                            value: viewModel.imageHeight,
-                                            min: 300.0,
-                                            max: 800.0,
-                                            onChanged: (value) =>
-                                                viewModel.setImageHeight(value),
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                _buildPhotoCard(context, viewModel),
-                              ],
-                            ),
+                            child: _buildPhotoCard(context, viewModel),
                           ),
                         ),
               floatingActionButton: Column(
@@ -182,39 +143,68 @@ class _ImageDetailViewState extends State<ImageDetailView> {
             key: cardKey,
             child: Column(
               children: [
-                SizedBox(
-                  height: viewModel.imageHeight,
-                  width: double.infinity,
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      CachedNetworkImage(
-                        imageUrl: widget.photoUrl,
-                        fit: BoxFit.cover,
-                        memCacheHeight: 1200,
-                        placeholder: (context, url) => Shimmer.fromColors(
-                          baseColor: Colors.grey[300]!,
-                          highlightColor: Colors.grey[100]!,
-                          child: Container(color: Colors.grey[300]),
-                        ),
-                        errorWidget: (context, url, error) => Container(
-                          color: Colors.grey[200],
-                          child: const Center(
-                            child:
-                                Icon(Icons.error, size: 48, color: Colors.red),
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    double defaultHeight = constraints.maxWidth * (5 / 4);
+                    double displayHeight =
+                        viewModel.imageHeight ?? defaultHeight;
+
+                    return SizedBox(
+                      height: displayHeight,
+                      width: double.infinity,
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          CachedNetworkImage(
+                            imageUrl: widget.photoUrl,
+                            fit: BoxFit.cover,
+                            memCacheHeight: 1200,
+                            placeholder: (context, url) => Shimmer.fromColors(
+                              baseColor: Colors.grey[300]!,
+                              highlightColor: Colors.grey[100]!,
+                              child: Container(color: Colors.grey[300]),
+                            ),
+                            errorWidget: (context, url, error) => Container(
+                              color: Colors.grey[200],
+                              child: const Center(
+                                child: Icon(Icons.error,
+                                    size: 48, color: Colors.red),
+                              ),
+                            ),
                           ),
-                        ),
+                          if (!viewModel.isCapturingImage)
+                            Positioned(
+                              bottom: 0,
+                              left: 0,
+                              right: 0,
+                              child: GestureDetector(
+                                onVerticalDragUpdate: (details) {
+                                  double newHeight =
+                                      displayHeight + details.delta.dy;
+                                  if (newHeight < 250) newHeight = 250;
+                                  if (newHeight > 1200) newHeight = 1200;
+                                  viewModel.setImageHeight(newHeight);
+                                },
+                                child: Container(
+                                  height: 18,
+                                  color: Colors.transparent,
+                                  alignment: Alignment.bottomCenter,
+                                  padding: const EdgeInsets.only(bottom: 8),
+                                  child: Container(
+                                    width: 60,
+                                    height: 6,
+                                    decoration: BoxDecoration(
+                                      color: viewModel.selectedBackgroundColor,
+                                      borderRadius: BorderRadius.circular(3),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                        ],
                       ),
-                      // Positioned.fill(
-                      //   child: Center(
-                      //     child: CustomPaint(
-                      //       painter:
-                      //           WatermarkPainter(userData: viewModel.userData),
-                      //     ),
-                      //   ),
-                      // ),
-                    ],
-                  ),
+                    );
+                  },
                 ),
                 if (viewModel.userData != null) _buildUserInfo(viewModel),
               ],
