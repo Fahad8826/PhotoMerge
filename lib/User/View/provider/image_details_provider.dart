@@ -687,7 +687,7 @@ class ImageDetailViewModel extends ChangeNotifier {
         );
         print(result);
 
-        _showSnackBar(context, 'Image saved to gallery!', floating: true);
+        _showSnackBar(context, 'Image saved to gallery!');
 
         // Mark free download used
         if (!hasActiveSubscription) {

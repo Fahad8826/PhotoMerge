@@ -106,7 +106,7 @@ class _ImageDetailViewState extends State<ImageDetailView> {
                 children: [
                   FloatingActionButton(
                     heroTag: 'fontFab',
-                    backgroundColor: const Color(0xFF00A19A),
+                    backgroundColor: viewModel.selectedBackgroundColor,
                     child: const Icon(Icons.text_fields, color: Colors.white),
                     onPressed: () => viewModel.showFontSettingsDialog(context),
                   ),
