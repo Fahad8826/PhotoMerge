@@ -814,7 +814,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
   @override
   void initState() {
     super.initState();
-    NoScreenshot.instance.screenshotOff();
+    // NoScreenshot.instance.screenshotOff();
     _controller = YoutubePlayerController(
       initialVideoId: widget.videoId,
       flags: const YoutubePlayerFlags(
@@ -938,7 +938,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
 
   @override
   void dispose() {
-    NoScreenshot.instance.screenshotOn();
+    // NoScreenshot.instance.screenshotOn();
     _controller.removeListener(_onPlayerValueChange);
     _controller.dispose();
     _audioHandler?.stop();

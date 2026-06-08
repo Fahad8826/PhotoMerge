@@ -1,12 +1,10 @@
-
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:no_screenshot/no_screenshot.dart';
+// import 'package:no_screenshot/no_screenshot.dart';
 import 'package:photomerge/User/View/provider/image_details_provider.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:provider/provider.dart';
-
 
 class ImageDetailView extends StatefulWidget {
   final String photoId;
@@ -28,12 +26,12 @@ class _ImageDetailViewState extends State<ImageDetailView> {
   @override
   void initState() {
     super.initState();
-    NoScreenshot.instance.screenshotOff();
+    // NoScreenshot.instance.screenshotOff();
   }
 
   @override
   void dispose() {
-    NoScreenshot.instance.screenshotOn();
+    // NoScreenshot.instance.screenshotOn();
     super.dispose();
   }
 
@@ -242,9 +240,9 @@ class _ImageDetailViewState extends State<ImageDetailView> {
               ? '${user['firstName'] ?? ''} ${user['lastName'] ?? ''}'.trim()
               : 'Unknown User',
           style: TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: 13,
-            color: viewModel.selectedTextColor.withOpacity(0.8),
+            fontWeight: FontWeight.w900,
+            fontSize: 15,
+            color: viewModel.selectedTextColor,
             shadows: const [
               Shadow(
                 offset: Offset(0, 1),
@@ -255,13 +253,20 @@ class _ImageDetailViewState extends State<ImageDetailView> {
           ),
         ),
         Text(user['designation'] ?? 'No designation',
-            style: TextStyle(fontSize: 11, color: viewModel.selectedTextColor)),
+            style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                color: viewModel.selectedTextColor)),
         Text(user['phone'] ?? 'No Number',
             style: TextStyle(
-                fontSize: 11,
-                color: viewModel.selectedTextColor.withOpacity(0.8))),
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: viewModel.selectedTextColor)),
         Text(user['companyWebsite'] ?? 'No Website',
-            style: TextStyle(fontSize: 11, color: viewModel.selectedTextColor)),
+            style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: viewModel.selectedTextColor)),
       ],
     );
   }
