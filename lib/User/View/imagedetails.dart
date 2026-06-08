@@ -97,8 +97,52 @@ class _ImageDetailViewState extends State<ImageDetailView> {
                       ? Center(child: Text('Error: ${viewModel.error}'))
                       : SingleChildScrollView(
                           child: Padding(
-                            padding: const EdgeInsets.all(16.0),
-                            child: _buildPhotoCard(context, viewModel),
+                            padding: const EdgeInsets.only(
+                              left: 16.0,
+                              right: 16.0,
+                              top: 16.0,
+                              bottom: 90.0, // Avoid overlapping FAB
+                            ),
+                            child: Column(
+                              children: [
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: 8.0),
+                                  child: Row(
+                                    children: [
+                                      Text('Height',
+                                          style: GoogleFonts.poppins(
+                                              fontWeight: FontWeight.w600,
+                                              fontSize: 13,
+                                              color: const Color(0xFF64748B))),
+                                      Expanded(
+                                        child: SliderTheme(
+                                          data:
+                                              SliderTheme.of(context).copyWith(
+                                            activeTrackColor:
+                                                const Color(0xFF00A19A),
+                                            thumbColor: const Color(0xFF00A19A),
+                                            overlayColor:
+                                                const Color(0xFF00A19A)
+                                                    .withOpacity(0.2),
+                                            inactiveTrackColor:
+                                                Colors.grey[300],
+                                            trackHeight: 3,
+                                          ),
+                                          child: Slider(
+                                            value: viewModel.imageHeight,
+                                            min: 300.0,
+                                            max: 800.0,
+                                            onChanged: (value) =>
+                                                viewModel.setImageHeight(value),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                _buildPhotoCard(context, viewModel),
+                              ],
+                            ),
                           ),
                         ),
               floatingActionButton: Column(
@@ -138,8 +182,9 @@ class _ImageDetailViewState extends State<ImageDetailView> {
             key: cardKey,
             child: Column(
               children: [
-                AspectRatio(
-                  aspectRatio: 4 / 5,
+                SizedBox(
+                  height: viewModel.imageHeight,
+                  width: double.infinity,
                   child: Stack(
                     fit: StackFit.expand,
                     children: [

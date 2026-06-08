@@ -99,6 +99,13 @@ class ImageDetailViewModel extends ChangeNotifier {
   bool get isLoading => _isLoading;
   String? get error => _error;
 
+  double _imageHeight = 400.0;
+  double get imageHeight => _imageHeight;
+  void setImageHeight(double value) {
+    _imageHeight = value;
+    notifyListeners();
+  }
+
   void setLoadingforbutton(bool value) {
     isLoadingforbutton = value;
     notifyListeners();
